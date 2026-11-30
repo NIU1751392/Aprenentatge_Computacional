@@ -1,6 +1,10 @@
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 import matplotlib.ticker as ticker
+from sklearn.metrics import ndcg_score
+import seaborn as sns
+
 
 def plot_rankings(y_test, prediccions):
     
@@ -47,5 +51,48 @@ def plot_rankings(y_test, prediccions):
         ax.grid(alpha=0.3)
 
     plt.suptitle("Ranking real vs. ranking predit")
+    plt.tight_layout()
+    plt.show()
+
+
+def plot_metrics_by_percentage(results):
+
+    fig, axes = plt.subplots(1, 3, figsize=(18, 5))
+
+    for ax, (model_name, model_results) in zip(axes, results.items()):
+
+        if not model_results:
+            continue
+
+        porcentajes = sorted(model_results.keys())
+
+        metricas = model_results[porcentajes[0]].keys()
+
+        for metrica in metricas:
+
+            valores = [
+                model_results[p][metrica]
+                for p in porcentajes
+            ]
+
+            ax.plot(
+                porcentajes,
+                valores,
+                marker='o',
+                linewidth=2,
+                label=metrica
+            )
+
+        ax.set_title(model_name)
+        ax.set_xlabel("Porcentaje de entrenamiento (%)")
+        ax.set_ylabel("Valor de la métrica")
+
+        ax.set_xticks(porcentajes)
+        ax.grid(True, alpha=0.3)
+        ax.legend()
+
+    fig.suptitle("Comparación del rendimiento según el porcentaje de entrenamiento",
+                 fontsize=14)
+
     plt.tight_layout()
     plt.show()

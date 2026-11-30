@@ -2,9 +2,11 @@ from data import load_data
 from preprocessing import *
 from models import get_models
 from metrics import evaluate_ranking
-from graphics import plot_rankings
+from graphics import *
 import pandas as pd
 import numpy as np
+from sklearn.base import clone
+
 
 def main():
     df = load_data()
@@ -12,6 +14,7 @@ def main():
     X,y = prepare_data(df) 
 
     X_train, X_test, y_train, y_test = split_data(X,y)
+    porcentajes = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 
     #print("Train:", X_train.shape)
     #print("Test:", X_test.shape)
@@ -19,18 +22,50 @@ def main():
     models=get_models()
     resultats={}
     prediccions = {}
+    resultats_percentatges = {}
+
+    # Convertimos los datos a arrays para poder seleccionar muestras
+    X_train_np = X_train.to_numpy()
+    y_train_np = y_train.to_numpy()
 
 
     #Entrenem i avaluem cada model
     for name, model in models.items():
-        model.fit(X_train, y_train)
-        y_pred=model.predict(X_test)
+        resultats_percentatges[name] = {}
 
-        scores=evaluate_ranking(y_test.to_numpy(),y_pred)
-        resultats[name]=scores
+        for percentatge in porcentajes:
 
-        # Guardem les prediccions
-        prediccions[name] = y_pred
+            # Número de muestras que utilizaremos
+            n = max(1, int(len(X_train) * percentatge / 100))
+
+            # Seleccionamos aleatoriamente las muestras
+            np.random.seed(42)
+            indices = np.random.choice(len(X_train), n, replace=False)
+
+            X_subset = X_train_np[indices]
+            y_subset = y_train_np[indices]
+
+            # Entrenamos el modelo
+            model_actual = clone(model)
+            model_actual.fit(X_subset, y_subset)
+
+            # Predecimos sobre el mismo conjunto de test
+            y_pred = model_actual.predict(X_test)
+
+            # Calculamos las métricas
+            scores = evaluate_ranking(y_test.to_numpy(), y_pred)
+
+            resultats_percentatges[name][percentatge] = scores
+            """
+            model.fit(X_train, y_train)
+            y_pred=model.predict(X_test)
+
+            scores=evaluate_ranking(y_test.to_numpy(),y_pred)
+            resultats[name]=scores
+
+            # Guardem les prediccions
+            prediccions[name] = y_pred"""
+            print(name, percentatge, scores)
 
     print("\nRANKING EVALUATION RESULTS")
     print("-" * 50)
@@ -41,7 +76,7 @@ def main():
 
         for metric, value in scores.items():
             print(f"{metric}: {value:.4f}")
-
+    """
     print("\n--- COMPARACIÓ: REAL VS PREDICTE ---")
     
     # 1. Creem un DataFrame amb el rànquing real
@@ -56,9 +91,11 @@ def main():
     # 3. Mostrem per pantalla (per exemple, les 15 primeres files)
     # Això et filtrarà i mostrarà només les que estan en el Top 100
     print(df_comp[df_comp["Real"] <= 1000].to_string(index=False))
-
+    """
     #Graphics
-    plot_rankings(y_test, prediccions)
+    #plot_rankings(y_test, prediccions)
+    #plot_NDGC_lineplot(y_test, prediccions)
+    plot_metrics_by_percentage(resultats_percentatges)
 
 
 if __name__=="__main__":
