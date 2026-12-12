@@ -5,6 +5,41 @@ import matplotlib.ticker as ticker
 from sklearn.metrics import ndcg_score
 import seaborn as sns
 
+paleta_colors = {
+    "principal": "#4B472D",    # Oliva oscuro
+    "secundario": "#C5BE9E",   # Beige arena
+    "terciario": "#716C4E",    # Oliva medio
+    "neutro": "#A7A9AC",       # Gris claro
+    "texto": "#333126",        # Marrón carbón
+    "fondo": "#FFFFFF",        # Blanco
+
+    # Colores adicionales
+    "oliva_claro": "#969078",
+    "arena_claro": "#E5E0D1"
+}
+def configurar_grafico(ax):
+    ax.set_facecolor(paleta_colors["fondo"])
+
+    # Color de los ejes y bordes
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+    ax.spines["left"].set_color(paleta_colors["neutro"])
+    ax.spines["bottom"].set_color(paleta_colors["neutro"])
+
+    # Color del texto
+    ax.tick_params(colors=paleta_colors["texto"])
+    ax.xaxis.label.set_color(paleta_colors["texto"])
+    ax.yaxis.label.set_color(paleta_colors["texto"])
+    ax.title.set_color(paleta_colors["principal"])
+
+    # Cuadrícula discreta
+    ax.grid(
+        True,
+        color=paleta_colors["neutro"],
+        alpha=0.25,
+        linestyle="--"
+    )
 
 def plot_rankings(y_test, prediccions):
     
@@ -23,37 +58,50 @@ def plot_rankings(y_test, prediccions):
         arr_net = np.clip(arr, 1, None).round().astype(int)
         prediccions_neteades[name] = arr_net[mask]
 
-    for ax, (name, y_pred) in zip(axes, prediccions_neteades.items()):
+    for i, (ax, (name, y_pred)) in enumerate(
+        zip(axes, prediccions_neteades.items())
+    ):
 
-        # Dibuixem els punts filtrats
-        ax.scatter(y_test_filtered, y_pred, alpha=0.6, s=20)
+        ax.scatter(
+            y_test_filtered,
+            y_pred,
+            color=paleta_colors["terciario"],
+            alpha=0.65,
+            s=22,
+            edgecolors="none"
+        )
 
-        # Línia de predicció perfecta adaptada al rang 1-100
         ax.plot(
             [0.5, 1000.5],
             [0.5, 1000.5],
-            'r--',
-            label="Predicció perfecta"
+            linestyle="--",
+            color=paleta_colors["secundario"],
+            linewidth=2,
+            label="Predicción perfecta"
         )
 
-        ax.set_title(f"{name}")
+        ax.set_title(name)
         ax.set_xlabel("Ranking real")
-        ax.set_ylabel("Ranking predit")
+        ax.set_ylabel("Ranking predicho")
 
-        # Posem els límits del gràfic del 0.5 al 100.5
         ax.set_xlim(0.5, 1000.5)
         ax.set_ylim(0.5, 1000.5)
 
-        #ax.xaxis.set_major_locator(ticker.MultipleLocator(1))
-        #ax.yaxis.set_major_locator(ticker.MultipleLocator(1))
+        configurar_grafico(ax)
 
         ax.legend()
-        ax.grid(alpha=0.3)
 
     plt.suptitle("Ranking real vs. ranking predit")
     plt.tight_layout()
     plt.show()
 
+
+colors = [
+    paleta_colors["principal"],
+    paleta_colors["terciario"],
+    paleta_colors["secundario"],
+    paleta_colors["oliva_claro"]
+]
 
 def plot_metrics_by_percentage(results):
 
@@ -68,7 +116,7 @@ def plot_metrics_by_percentage(results):
 
         metricas = model_results[porcentajes[0]].keys()
 
-        for metrica in metricas:
+        for i, metrica in enumerate(metricas):
 
             valores = [
                 model_results[p][metrica]
@@ -78,8 +126,10 @@ def plot_metrics_by_percentage(results):
             ax.plot(
                 porcentajes,
                 valores,
-                marker='o',
+                marker="o",
+                markersize=6,
                 linewidth=2,
+                color=colors[i % len(colors)],
                 label=metrica
             )
 
@@ -89,7 +139,11 @@ def plot_metrics_by_percentage(results):
 
         ax.set_xticks(porcentajes)
         ax.grid(True, alpha=0.3)
+
+        configurar_grafico(ax)
+
         ax.legend()
+        
 
     fig.suptitle("Comparación del rendimiento según el porcentaje de entrenamiento",
                  fontsize=14)
@@ -132,17 +186,20 @@ def plot_segments_metrics(results_df):
             data = data.sort_values("Segment")
 
             ax.plot(
-                data["Segment"],
-                data[metric],
-                marker="o",
-                linewidth=2,
-                label=model
-            )
+            data["Segment"],
+            data[metric],
+            marker="o",
+            markersize=6,
+            linewidth=2,
+            color=colors[list(models).index(model)],
+            label=model
+)
 
         ax.set_title(metric)
         ax.set_xlabel("Segmento del ranking")
         ax.set_ylabel(metric)
         ax.grid(True, alpha=0.3)
+        configurar_grafico(ax)
         ax.legend()
 
     fig.suptitle(
