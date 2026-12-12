@@ -1,8 +1,12 @@
 from data import load_data
 from preprocessing import *
+
 from models import get_models
 from metrics import evaluate_ranking
-from graphics import *
+
+from segments_ranking import avalua_per_segments
+from graphics import (plot_metrics_by_percentage, plot_segments_metrics)
+
 import pandas as pd
 import numpy as np
 from sklearn.base import clone
@@ -14,36 +18,38 @@ def main():
     X,y = prepare_data(df) 
 
     X_train, X_test, y_train, y_test = split_data(X,y)
-    porcentajes = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 
-    #print("Train:", X_train.shape)
-    #print("Test:", X_test.shape)
+    print("Train:", X_train.shape)
+    print("Test:", X_test.shape)
 
     models=get_models()
-    resultats={}
-    prediccions = {}
+
+    #EXPERIMENT 1: RENDIMENT SEGONS EL PERCENTATGE
+    #-----------------------------------------------
+    percentatges = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
     resultats_percentatges = {}
 
     # Convertimos los datos a arrays para poder seleccionar muestras
     X_train_np = X_train.to_numpy()
     y_train_np = y_train.to_numpy()
 
+    #Una mateixa selecció de mostres per a tots els models
+    rng = np.random.default_rng(42)
+    index_aleatoris = rng.permutation(len(X_train))
 
     #Entrenem i avaluem cada model
     for name, model in models.items():
         resultats_percentatges[name] = {}
 
-        for percentatge in porcentajes:
+        for percentatge in percentatges:
 
             # Número de muestras que utilizaremos
             n = max(1, int(len(X_train) * percentatge / 100))
 
-            # Seleccionamos aleatoriamente las muestras
-            np.random.seed(42)
-            indices = np.random.choice(len(X_train), n, replace=False)
+            index = index_aleatoris[:n]
 
-            X_subset = X_train_np[indices]
-            y_subset = y_train_np[indices]
+            X_subset = X_train_np[index]
+            y_subset = y_train_np[index]
 
             # Entrenamos el modelo
             model_actual = clone(model)
@@ -56,7 +62,9 @@ def main():
             scores = evaluate_ranking(y_test.to_numpy(), y_pred)
 
             resultats_percentatges[name][percentatge] = scores
+            
             """
+            CREC QUE AIXO ES POT ELIMINAR
             model.fit(X_train, y_train)
             y_pred=model.predict(X_test)
 
@@ -70,12 +78,12 @@ def main():
     print("\nRANKING EVALUATION RESULTS")
     print("-" * 50)
 
-    for model_name, scores in resultats.items():
+    """for model_name, scores in resultat.items():
 
         print(f"\n{model_name}")
 
         for metric, value in scores.items():
-            print(f"{metric}: {value:.4f}")
+            print(f"{metric}: {value:.4f}")"""
     """
     print("\n--- COMPARACIÓ: REAL VS PREDICTE ---")
     
@@ -96,6 +104,33 @@ def main():
     #plot_rankings(y_test, prediccions)
     #plot_NDGC_lineplot(y_test, prediccions)
     plot_metrics_by_percentage(resultats_percentatges)
+
+
+    #EXPERIMENT 2: ANALISI PER SEGMENTS
+    #-----------------------------------------------
+    print("\nENTRENAMENT COMPLET PER ANALISI DE SEGMENTS")
+    print("-" * 50)
+
+    prediccions = {}
+
+    for name, model in models.items():
+        model_actual = clone(model)
+        model_actual.fit(X_train, y_train)
+        y_pred = model_actual.predict(X_test)
+        prediccions[name] = y_pred
+
+    # Avaluar les prediccions per segments: Cridem a la funcio
+    resultats_segments = avalua_per_segments(
+        y_test, prediccions, max_rank=y_test.max())
+
+    print("\nRESULTATS PER SEGMENTS")
+    print("-" * 50)
+    print(resultats_segments.to_string(index=False))
+
+    plot_segments_metrics(resultats_segments)
+
+
+
 
 
 if __name__=="__main__":

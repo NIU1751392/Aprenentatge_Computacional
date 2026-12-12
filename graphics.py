@@ -96,3 +96,38 @@ def plot_metrics_by_percentage(results):
 
     plt.tight_layout()
     plt.show()
+
+def plot_segments_metrics(resultat_df):
+    metrics = [
+        ("Spearman", "Spearman by ranking segment",
+         "Spearman correlation"),
+        ("Kendall", "Kendall by ranking segment",
+         "Kendall correlation"),
+        ("MAE", "MAE by ranking segment",
+         "MAE (lower is better)"),
+        ("NDCG", "NDCG by ranking segment",
+         "NDCG")
+    ]
+
+    for metric, title, ylabel in metrics:
+        plt.figure(figsize=(10, 5))
+        sns.lineplot(
+            data=resultat_df,
+            x="Segment",
+            y=metric,
+            hue="Model",
+            marker="o",
+            markersize=8,
+            linewidth=2.5
+        )
+
+        plt.title(title)
+        plt.xlabel("Ranking segment")
+        plt.ylabel(ylabel)
+
+        plt.grid(alpha=0.3)
+        plt.legend(title="Model")
+        plt.tight_layout()
+        plt.show()
+
+
