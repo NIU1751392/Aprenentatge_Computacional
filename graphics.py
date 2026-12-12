@@ -6,39 +6,37 @@ from sklearn.metrics import ndcg_score
 import seaborn as sns
 
 paleta_colors = {
-    "principal": "#4B472D",    # Oliva oscuro
-    "secundario": "#C5BE9E",   # Beige arena
-    "terciario": "#716C4E",    # Oliva medio
-    "neutro": "#A7A9AC",       # Gris claro
-    "texto": "#333126",        # Marrón carbón
-    "fondo": "#FFFFFF",        # Blanco
-
-    # Colores adicionales
-    "oliva_claro": "#969078",
-    "arena_claro": "#E5E0D1"
+    "principal": "#526B35",       # Verde oliva intenso
+    "secundario": "#789447",      # Verde hoja
+    "terciario": "#A3B18A",       # Verde salvia
+    "arena": "#D4C5A3",           # Beige arena
+    "contraste": "#C47755",       # Terracota
+    "mostaza": "#C5A34E",         # Mostaza
+    "texto": "#33352B",           # Carbón
+    "fondo": "#FAFAF6"            # Blanco cálido
 }
+
 def configurar_grafico(ax):
     ax.set_facecolor(paleta_colors["fondo"])
 
-    # Color de los ejes y bordes
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    ax.spines["left"].set_color(paleta_colors["neutro"])
-    ax.spines["bottom"].set_color(paleta_colors["neutro"])
+    ax.spines["left"].set_color("#C8C8BC")
+    ax.spines["bottom"].set_color("#C8C8BC")
 
-    # Color del texto
     ax.tick_params(colors=paleta_colors["texto"])
+
     ax.xaxis.label.set_color(paleta_colors["texto"])
     ax.yaxis.label.set_color(paleta_colors["texto"])
     ax.title.set_color(paleta_colors["principal"])
 
-    # Cuadrícula discreta
     ax.grid(
         True,
-        color=paleta_colors["neutro"],
-        alpha=0.25,
-        linestyle="--"
+        color="#B8BBAE",
+        alpha=0.35,
+        linestyle="--",
+        linewidth=0.8
     )
 
 def plot_rankings(y_test, prediccions):
@@ -65,9 +63,9 @@ def plot_rankings(y_test, prediccions):
         ax.scatter(
             y_test_filtered,
             y_pred,
-            color=paleta_colors["terciario"],
-            alpha=0.65,
-            s=22,
+            color=paleta_colors["principal"],
+            alpha=0.75,
+            s=25,
             edgecolors="none"
         )
 
@@ -75,8 +73,8 @@ def plot_rankings(y_test, prediccions):
             [0.5, 1000.5],
             [0.5, 1000.5],
             linestyle="--",
-            color=paleta_colors["secundario"],
-            linewidth=2,
+            color=paleta_colors["contraste"],
+            linewidth=2.5,
             label="Predicción perfecta"
         )
 
@@ -98,9 +96,9 @@ def plot_rankings(y_test, prediccions):
 
 colors = [
     paleta_colors["principal"],
-    paleta_colors["terciario"],
     paleta_colors["secundario"],
-    paleta_colors["oliva_claro"]
+    paleta_colors["contraste"],
+    paleta_colors["mostaza"]
 ]
 
 def plot_metrics_by_percentage(results):
@@ -134,8 +132,8 @@ def plot_metrics_by_percentage(results):
             )
 
         ax.set_title(model_name)
-        ax.set_xlabel("Porcentaje de entrenamiento (%)")
-        ax.set_ylabel("Valor de la métrica")
+        ax.set_xlabel("Percentatge d'entrenament (%)")
+        ax.set_ylabel("Valor de la mètrica")
 
         ax.set_xticks(porcentajes)
         ax.grid(True, alpha=0.3)
@@ -145,7 +143,7 @@ def plot_metrics_by_percentage(results):
         ax.legend()
         
 
-    fig.suptitle("Comparación del rendimiento según el porcentaje de entrenamiento",
+    fig.suptitle("Comparació del rendiment segons el percentatge d'entrenament",
                  fontsize=14)
 
     plt.tight_layout()
@@ -196,14 +194,14 @@ def plot_segments_metrics(results_df):
 )
 
         ax.set_title(metric)
-        ax.set_xlabel("Segmento del ranking")
+        ax.set_xlabel("Segment del ranking")
         ax.set_ylabel(metric)
         ax.grid(True, alpha=0.3)
         configurar_grafico(ax)
         ax.legend()
 
     fig.suptitle(
-        "Comparación de modelos por segmentos del ranking",
+        "Comparació de models per segments del ranking",
         fontsize=15
     )
 
