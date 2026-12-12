@@ -123,9 +123,11 @@ def main():
     resultats_segments = avalua_per_segments(
         y_test, prediccions, max_rank=y_test.max())
 
+    """"
     print("\nRESULTATS PER SEGMENTS")
     print("-" * 50)
     print(resultats_segments.to_string(index=False))
+    """
 
     plot_segments_metrics(resultats_segments)
 

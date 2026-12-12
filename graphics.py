@@ -97,37 +97,66 @@ def plot_metrics_by_percentage(results):
     plt.tight_layout()
     plt.show()
 
-def plot_segments_metrics(resultat_df):
-    metrics = [
-        ("Spearman", "Spearman by ranking segment",
-         "Spearman correlation"),
-        ("Kendall", "Kendall by ranking segment",
-         "Kendall correlation"),
-        ("MAE", "MAE by ranking segment",
-         "MAE (lower is better)"),
-        ("NDCG", "NDCG by ranking segment",
-         "NDCG")
-    ]
 
-    for metric, title, ylabel in metrics:
-        plt.figure(figsize=(10, 5))
-        sns.lineplot(
-            data=resultat_df,
-            x="Segment",
-            y=metric,
-            hue="Model",
-            marker="o",
-            markersize=8,
-            linewidth=2.5
-        )
+def plot_segments_metrics(results_df):
 
-        plt.title(title)
-        plt.xlabel("Ranking segment")
-        plt.ylabel(ylabel)
+    # Orden de los segmentos
+    segment_order = ["Top 100", "101-300", "301-600", "601+"]
 
-        plt.grid(alpha=0.3)
-        plt.legend(title="Model")
-        plt.tight_layout()
-        plt.show()
+    # Métricas que queremos representar
+    metrics = ["Spearman", "Kendall", "NDCG", "MAE"]
 
+    # Modelos disponibles
+    models = results_df["Model"].unique()
 
+    # Crear una figura con 4 gráficas (2 filas x 2 columnas)
+    fig, axes = plt.subplots(2, 2, figsize=(14, 9))
+
+    axes = axes.flatten()
+
+    for ax, metric in zip(axes, metrics):
+
+        for model in models:
+
+            data = results_df[
+                results_df["Model"] == model
+            ].copy()
+
+            # Mantener el orden correcto de los segmentos
+            data["Segment"] = pd.Categorical(
+                data["Segment"],
+                categories=segment_order,
+                ordered=True
+            )
+
+            data = data.sort_values("Segment")
+
+            ax.plot(
+                data["Segment"],
+                data[metric],
+                marker="o",
+                linewidth=2,
+                label=model
+            )
+
+        ax.set_title(metric)
+        ax.set_xlabel("Segmento del ranking")
+        ax.set_ylabel(metric)
+        ax.grid(True, alpha=0.3)
+        ax.legend()
+
+    fig.suptitle(
+        "Comparación de modelos por segmentos del ranking",
+        fontsize=15
+    )
+
+    plt.tight_layout()
+
+    # Guardar las cuatro gráficas en una sola imagen
+    plt.savefig(
+        "ranking_segments_metrics.png",
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    plt.show()
