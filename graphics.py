@@ -43,7 +43,7 @@ def plot_rankings(y_test, prediccions):
     
     # 1. Filtrem les dades perquè només agafin el Top 100 real (<= 100)
     # Comprovem si y_test és una sèrie de pandas o un array de numpy
-    mask = y_test <= 1000
+    mask = y_test <= 100
     y_test_filtered = y_test[mask]
 
     fig, axes = plt.subplots(1, 3, figsize=(18, 5))
@@ -70,8 +70,8 @@ def plot_rankings(y_test, prediccions):
         )
 
         ax.plot(
-            [0.5, 1000.5],
-            [0.5, 1000.5],
+            [0, 100.5],
+            [0, 100.5],
             linestyle="--",
             color=paleta_colors["contraste"],
             linewidth=2.5,
@@ -80,25 +80,25 @@ def plot_rankings(y_test, prediccions):
 
         ax.set_title(name)
         ax.set_xlabel("Ranking real")
-        ax.set_ylabel("Ranking predicho")
+        ax.set_ylabel("Ranking predit")
 
-        ax.set_xlim(0.5, 1000.5)
-        ax.set_ylim(0.5, 1000.5)
+        ax.set_xlim(0, 100.5)
+        ax.set_ylim(0, 110.5)
 
         configurar_grafico(ax)
 
         ax.legend()
 
-    plt.suptitle("Ranking real vs. ranking predit")
+    plt.suptitle("TOP 100:Ranking real vs. predit")
     plt.tight_layout()
     plt.show()
 
 
 colors = [
     paleta_colors["principal"],
-    paleta_colors["secundario"],
     paleta_colors["contraste"],
-    paleta_colors["mostaza"]
+    paleta_colors["mostaza"],
+    paleta_colors["secundario"]
 ]
 
 def plot_metrics_by_percentage(results):
@@ -215,3 +215,64 @@ def plot_segments_metrics(results_df):
     )
 
     plt.show()
+
+
+def plot_importance(resultats_importancia):
+
+    indicadores = list(
+        next(iter(resultats_importancia.values()))["Indicador"]
+    )
+
+    modelos = list(resultats_importancia.keys())
+
+    x = np.arange(len(indicadores))
+    ancho = 0.25
+
+    fig, ax = plt.subplots(figsize=(12, 7))
+
+    # Mateixos colors que la resta de grafics
+    colores_modelos = [
+        paleta_colors["principal"],
+        paleta_colors["mostaza"],
+        paleta_colors["contraste"]
+    ]
+
+    for i, modelo in enumerate(modelos):
+
+        tabla = resultats_importancia[modelo]
+
+        # Mateix ordre d'indicadors per a tots els models
+        tabla = tabla.set_index("Indicador").loc[indicadores]
+
+        ax.barh(
+            x + (i - 1) * ancho,
+            tabla["Importancia"],
+            height=ancho,
+            xerr=tabla["Desviacion"],
+            capsize=3,
+            label=modelo,
+            color=colores_modelos[i % len(colores_modelos)]
+        )
+
+    # Línia vertical al zero
+    ax.axvline(
+        0,
+        color=paleta_colors["texto"],
+        linewidth=1
+    )
+
+    ax.set_yticks(x)
+    ax.set_yticklabels(indicadores)
+
+    ax.set_xlabel("Augment de l'error MAE en desordenar l'indicador")
+    ax.set_ylabel("Indicadors")
+
+    ax.set_title("Importància dels indicadors segons el model")
+
+    configurar_grafico(ax)
+
+    ax.legend(title="Models")
+
+    plt.tight_layout()
+    plt.show()
+

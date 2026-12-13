@@ -5,11 +5,12 @@ from models import get_models
 from metrics import evaluate_ranking
 
 from segments_ranking import avalua_per_segments
-from graphics import (plot_metrics_by_percentage, plot_segments_metrics)
+from graphics import (plot_rankings, plot_metrics_by_percentage, plot_segments_metrics, plot_importance)
 
 import pandas as pd
 import numpy as np
 from sklearn.base import clone
+from sklearn.inspection import permutation_importance
 
 
 def main():
@@ -101,8 +102,6 @@ def main():
     print(df_comp[df_comp["Real"] <= 1000].to_string(index=False))
     """
     #Graphics
-    #plot_rankings(y_test, prediccions)
-    #plot_NDGC_lineplot(y_test, prediccions)
     plot_metrics_by_percentage(resultats_percentatges)
 
 
@@ -112,12 +111,43 @@ def main():
     print("-" * 50)
 
     prediccions = {}
+    resultats_importancia={}
 
     for name, model in models.items():
         model_actual = clone(model)
         model_actual.fit(X_train, y_train)
         y_pred = model_actual.predict(X_test)
         prediccions[name] = y_pred
+            
+        # Calcular importancia de los indicadores
+        importancia = permutation_importance(
+            model_actual,
+            X_test,
+            y_test,
+            n_repeats=30,
+            random_state=42,
+            scoring="neg_mean_absolute_error"
+        )
+        # Guardar resultados
+        tabla_importancia = pd.DataFrame({
+            "Indicador": X_test.columns,
+            "Importancia": importancia.importances_mean,
+            "Desviacion": importancia.importances_std
+        })
+        tabla_importancia = tabla_importancia.sort_values(
+            by="Importancia",
+            ascending=False
+        )
+        resultats_importancia[name] = tabla_importancia
+
+    # Mostrar resultados
+    print("\nIMPORTANCIA DE LOS INDICADORES")
+    print("-" * 50)
+    for name, tabla in resultats_importancia.items():
+        print(f"\nModelo: {name}")
+        print(tabla.to_string(index=False))
+    plot_importance(resultats_importancia)
+
 
     # Avaluar les prediccions per segments: Cridem a la funcio
     resultats_segments = avalua_per_segments(
@@ -128,7 +158,7 @@ def main():
     print("-" * 50)
     print(resultats_segments.to_string(index=False))
     """
-
+    plot_rankings(y_test, prediccions)
     plot_segments_metrics(resultats_segments)
 
 
