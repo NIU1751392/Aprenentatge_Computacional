@@ -134,6 +134,8 @@ def plot_metrics_by_percentage(results):
         ax.set_title(model_name)
         ax.set_xlabel("Percentatge d'entrenament (%)")
         ax.set_ylabel("Valor de la mètrica")
+        ax.set_xlim(5, 105)
+        ax.set_ylim(0.8, 1.01)
 
         ax.set_xticks(porcentajes)
         ax.grid(True, alpha=0.3)
